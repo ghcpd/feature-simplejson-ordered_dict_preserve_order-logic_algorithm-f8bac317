@@ -17,11 +17,6 @@ else:
 
 
 class OrderedDict(dict, _dictmixin_base):
-    # Signal to the encoder that key ordering should be preserved
-    # even when sort_keys=True is requested, since the caller
-    # explicitly chose an ordered container.
-    _preserve_order = True
-
     def __init__(self, *args, **kwds):
         if len(args) > 1:
             raise TypeError('expected at most 1 arguments, got %d' % len(args))
