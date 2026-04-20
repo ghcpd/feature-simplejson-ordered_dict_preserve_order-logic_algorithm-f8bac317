@@ -1,0 +1,72 @@
+You are an expert software engineer working in a repository to fix a reported issue.
+
+Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+
+## Repository
+- Repo: simplejson/simplejson
+- Local repo: /tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_claude-opus-4.6_7uqdpywz/repo  (read & edit files here)
+- Docker container: bugbash-ab666534  (test here, repo mounted at /repo)
+
+## Problem Statement
+## simplejson.tool no longer sorts keys in pretty-printed output
+
+After upgrading to the latest version of simplejson, I noticed that `python -m simplejson.tool` no longer sorts the keys in the output alphabetically. Previously, if I had a JSON file like:
+
+```json
+{"zebra": 1, "apple": 2, "mango": 3}
+```
+
+Running it through the tool would give me nicely sorted output:
+
+```json
+{
+    "apple": 2,
+    "mango": 3,
+    "zebra": 1
+}
+```
+
+But now the output just keeps whatever order the keys happened to be in the original file:
+
+```json
+{
+    "zebra": 1,
+    "apple": 2,
+    "mango": 3
+}
+```
+
+This is really annoying because we rely on the sorted output for diffing configuration files in our CI pipeline. When keys aren't sorted, every commit shows spurious diffs and our reviewers are complaining about noise.
+
+I also tried using `simplejson.dumps()` directly with `sort_keys=True` and a regular dictionary — that still works fine. But when I load the JSON first and then dump it, the sorting seems to be ignored somehow? It's inconsistent.
+
+I'm running Python 3.10 on Ubuntu 22.04. Maybe this is related to some dict ordering change in newer Python versions? Or maybe the pretty-printing code path changed? Not sure.
+
+This broke our deployment scripts so it would be great to get a fix or at least know if there's a workaround.
+
+## Setup (if needed)
+```bash
+docker exec bugbash-ab666534 bash -c "cd /repo && pip install -e ."
+```
+
+## Testing
+Files are bind-mounted — edits in /tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_claude-opus-4.6_7uqdpywz/repo are immediately visible
+in the container. No sync step is needed.
+```bash
+docker exec bugbash-ab666534 bash -c "cd /repo && python3 -m pytest simplejson/tests/test_tool.py::TestTool::test_infile_outfile simplejson/tests/test_tool.py::TestTool::test_infile_stdout simplejson/tests/test_tool.py::TestTool::test_stdin_stdout -xvs"
+```
+
+## Workflow
+1. **Explore**: Read and explore the source code at /tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_claude-opus-4.6_7uqdpywz/repo.
+   Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+2. **Root Cause**: Analyze the problem statement to identify the root cause.
+3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_claude-opus-4.6_7uqdpywz/repo.
+4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+   docker exec bugbash-ab666534 bash -c "cd /repo && python3 -m pytest simplejson/tests/test_tool.py::TestTool::test_infile_outfile simplejson/tests/test_tool.py::TestTool::test_infile_stdout simplejson/tests/test_tool.py::TestTool::test_stdin_stdout -xvs"
+5. **Iterate** until all tests pass.
+6. **Final Patch**: Run `cd /tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_claude-opus-4.6_7uqdpywz/repo && git diff` to output the final patch.
+
+IMPORTANT:
+- Only modify files necessary to fix the bug.
+- Do NOT refactor or change unrelated code.
+- Ensure ALL existing tests still pass.
