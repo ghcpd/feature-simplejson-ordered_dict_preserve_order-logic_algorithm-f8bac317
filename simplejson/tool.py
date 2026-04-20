@@ -27,9 +27,7 @@ def main():
         raise SystemExit(sys.argv[0] + " [infile [outfile]]")
     with infile:
         try:
-            obj = json.load(infile,
-                            object_pairs_hook=json.OrderedDict,
-                            use_decimal=True)
+            obj = json.load(infile, use_decimal=True)
         except ValueError:
             raise SystemExit(sys.exc_info()[1])
     with outfile:

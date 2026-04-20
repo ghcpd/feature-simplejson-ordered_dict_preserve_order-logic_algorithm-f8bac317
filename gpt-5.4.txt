@@ -1,0 +1,1948 @@
+# 🤖 Copilot CLI Session
+
+> [!NOTE]
+> - **Session ID:** `975bc703-eb11-4481-9989-6322685cd720`  
+> - **Started:** 4/20/2026, 7:26:52 AM  
+> - **Duration:** 1m 30s  
+> - **Exported:** 4/20/2026, 7:28:22 AM  
+
+---
+
+<sub>⏱️ 1s</sub>
+
+### 👤 User
+
+Read the file /tmp/prompt_e028d6e1.txt for your full task instructions. Follow them precisely.
+
+---
+
+<sub>⏱️ 11s</sub>
+
+### 💬 Copilot
+
+I’m pulling in the task instructions and getting the repo context before changing anything.
+
+---
+
+<sub>⏱️ 11s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/prompt_e028d6e1.txt.**
+
+/tmp/prompt_e028d6e1.txt
+
+<details>
+<summary>73 lines</summary>
+
+````
+1. You are an expert software engineer working in a repository to fix a reported issue.
+2. 
+3. Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+4. 
+5. ## Repository
+6. - Repo: simplejson/simplejson
+7. - Local repo: /tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo  (read & edit files here)
+8. - Docker container: bugbash-e4c63673  (test here, repo mounted at /repo)
+9. 
+10. ## Problem Statement
+11. ## simplejson.tool no longer sorts keys in pretty-printed output
+12. 
+13. After upgrading to the latest version of simplejson, I noticed that `python -m simplejson.tool` no longer sorts the keys in the output alphabetically. Previously, if I had a JSON file like:
+14. 
+15. ```json
+16. {"zebra": 1, "apple": 2, "mango": 3}
+17. ```
+18. 
+19. Running it through the tool would give me nicely sorted output:
+20. 
+21. ```json
+22. {
+23.     "apple": 2,
+24.     "mango": 3,
+25.     "zebra": 1
+26. }
+27. ```
+28. 
+29. But now the output just keeps whatever order the keys happened to be in the original file:
+30. 
+31. ```json
+32. {
+33.     "zebra": 1,
+34.     "apple": 2,
+35.     "mango": 3
+36. }
+37. ```
+38. 
+39. This is really annoying because we rely on the sorted output for diffing configuration files in our CI pipeline. When keys aren't sorted, every commit shows spurious diffs and our reviewers are complaining about noise.
+40. 
+41. I also tried using `simplejson.dumps()` directly with `sort_keys=True` and a regular dictionary — that still works fine. But when I load the JSON first and then dump it, the sorting seems to be ignored somehow? It's inconsistent.
+42. 
+43. I'm running Python 3.10 on Ubuntu 22.04. Maybe this is related to some dict ordering change in newer Python versions? Or maybe the pretty-printing code path changed? Not sure.
+44. 
+45. This broke our deployment scripts so it would be great to get a fix or at least know if there's a workaround.
+46. 
+47. ## Setup (if needed)
+48. ```bash
+49. docker exec bugbash-e4c63673 bash -c "cd /repo && pip install -e ."
+50. ```
+51. 
+52. ## Testing
+53. Files are bind-mounted — edits in /tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo are immediately visible
+54. in the container. No sync step is needed.
+55. ```bash
+56. docker exec bugbash-e4c63673 bash -c "cd /repo && python3 -m pytest simplejson/tests/test_tool.py::TestTool::test_infile_outfile simplejson/tests/test_tool.py::TestTool::test_infile_stdout simplejson/tests/test_tool.py::TestTool::test_stdin_stdout -xvs"
+57. ```
+58. 
+59. ## Workflow
+60. 1. **Explore**: Read and explore the source code at /tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo.
+61.    Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+62. 2. **Root Cause**: Analyze the problem statement to identify the root cause.
+63. 3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo.
+64. 4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+65.    docker exec bugbash-e4c63673 bash -c "cd /repo && python3 -m pytest simplejson/tests/test_tool.py::TestTool::test_infile_outfile simplejson/tests/test_tool.py::TestTool::test_infile_stdout simplejson/tests/test_tool.py::TestTool::test_stdin_stdout -xvs"
+66. 5. **Iterate** until all tests pass.
+67. 6. **Final Patch**: Run `cd /tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo && git diff` to output the final patch.
+68. 
+69. IMPORTANT:
+70. - Only modify files necessary to fix the bug.
+71. - Do NOT refactor or change unrelated code.
+72. - Ensure ALL existing tests still pass.
+73.
+````
+
+</details>
+
+
+---
+
+<sub>⏱️ 11s</sub>
+
+### ✅ `bash`
+
+**Check git status and branch**
+
+$ git --no-pager status --short && echo '---' && git --no-pager branch --show-current
+
+```
+?? final_prompt.txt
+---
+main
+<exited with exit code 0>
+```
+
+
+---
+
+<sub>⏱️ 18s</sub>
+
+### 💬 Copilot
+
+I found the issue description; next I’m tracing the CLI code path and getting a quick baseline on the relevant tests.
+
+---
+
+<sub>⏱️ 18s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo/simplejson/tool.py.**
+
+/tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo/simplejson/tool.py
+
+<details>
+<summary>42 lines</summary>
+
+```
+1. r"""Command-line tool to validate and pretty-print JSON
+2. 
+3. Usage::
+4. 
+5.     $ echo '{"json":"obj"}' | python -m simplejson.tool
+6.     {
+7.         "json": "obj"
+8.     }
+9.     $ echo '{ 1.2:3.4}' | python -m simplejson.tool
+10.     Expecting property name: line 1 column 2 (char 2)
+11. 
+12. """
+13. import sys
+14. import simplejson as json
+15. 
+16. def main():
+17.     if len(sys.argv) == 1:
+18.         infile = sys.stdin
+19.         outfile = sys.stdout
+20.     elif len(sys.argv) == 2:
+21.         infile = open(sys.argv[1], 'r')
+22.         outfile = sys.stdout
+23.     elif len(sys.argv) == 3:
+24.         infile = open(sys.argv[1], 'r')
+25.         outfile = open(sys.argv[2], 'w')
+26.     else:
+27.         raise SystemExit(sys.argv[0] + " [infile [outfile]]")
+28.     with infile:
+29.         try:
+30.             obj = json.load(infile,
+31.                             object_pairs_hook=json.OrderedDict,
+32.                             use_decimal=True)
+33.         except ValueError:
+34.             raise SystemExit(sys.exc_info()[1])
+35.     with outfile:
+36.         json.dump(obj, outfile, sort_keys=True, indent='    ', use_decimal=True)
+37.         outfile.write('\n')
+38. 
+39. 
+40. if __name__ == '__main__':
+41.     main()
+42.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 18s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo/simplejson**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "sort_keys|OrderedDict|object_pairs_hook|json.tool|tool",
+  "path": "/tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo/simplejson",
+  "glob": "*.py",
+  "output_mode": "content",
+  "-n": true,
+  "head_limit": 200
+}
+```
+
+</details>
+
+<details>
+<summary>6 lines</summary>
+
+```
+Output too large to read at once (23.9 KB). Saved to: /tmp/copilot-tool-output-1776670030730-wvwlq7.txt
+Consider using tools like grep (for searching), head/tail (for viewing start/end), view with view_range (for specific sections), or jq (for JSON) to examine portions of the output.
+
+Preview (first 500 chars):
+/tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo/simplejson/scanner.py:32:    object_pairs_hook = context.object_pairs_hook
+/tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo/simplejson/scanner.py:47:                _scan_once, object_hook, object_pairs_hook, memo)
+/tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo/simplejson/__
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 19s</sub>
+
+### ✅ `bash`
+
+**Run baseline tool tests in container**
+
+$ docker exec bugbash-e4c63673 bash -lc 'cd /repo && python3 -m pytest simplejson/tests/test_tool.py::TestTool::test_infile_outfile simplejson/tests/test_tool.py::TestTool::test_infile_stdout simplejson/tests/test_tool.py::TestTool::test_stdin_stdout -xvs'
+
+<details>
+<summary>63 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.11.15, pytest-9.0.3, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+collecting ... collected 3 items
+
+simplejson/tests/test_tool.py::TestTool::test_infile_outfile FAILED
+
+=================================== FAILURES ===================================
+_________________________ TestTool.test_infile_outfile _________________________
+
+self = <simplejson.tests.test_tool.TestTool testMethod=test_infile_outfile>
+
+    def test_infile_outfile(self):
+        infile, infile_name = open_temp_file()
+        try:
+            infile.write(self.data.encode())
+            infile.close()
+            # outfile will get overwritten by tool, so the delete
+            # may not work on some platforms. Do it manually.
+            outfile, outfile_name = open_temp_file()
+            try:
+                outfile.close()
+                self.assertEqual(
+                    self.runTool(args=[infile_name, outfile_name]),
+                    [])
+                with open(outfile_name, 'rb') as f:
+>                   self.assertEqual(
+                        f.read().decode('utf8').splitlines(),
+                        self.expect.splitlines()
+                    )
+E                   AssertionError: Lists differ: ['[',[209 chars]    "morefield": false,', '        "field": "y[14 chars] ']'] != ['[',[209 chars]    "field": "yes",', '        "morefield": fa[14 chars] ']']
+E                   
+E                   First differing element 15:
+E                   '        "morefield": false,'
+E                   '        "field": "yes",'
+E                   
+E                     ['[',
+E                      '    [',
+E                      '        "blorpie"',
+E                      '    ],',
+E                      '    [',
+E                      '        "whoops"',
+E                      '    ],',
+E                      '    [],',
+E                      '    "d-shtaeou",',
+E                      '    "d-nthiouh",',
+E                      '    "i-vhbjkhnth",',
+E                      '    {',
+E                      '        "nifty": 87',
+E                      '    },',
+E                      '    {',
+E                   +  '        "field": "yes",',
+E                   -  '        "morefield": false,',
+E                   ?                             -
+E                   
+E                   +  '        "morefield": false',
+E                   -  '        "field": "yes"',
+E                      '    }',
+E                      ']']
+
+simplejson/tests/test_tool.py:94: AssertionError
+=========================== short test summary info ============================
+FAILED simplejson/tests/test_tool.py::TestTool::test_infile_outfile - Asserti...
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+============================== 1 failed in 0.08s ===============================
+<exited with exit code 1>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 27s</sub>
+
+### 💬 Copilot
+
+The failure lines up with the report: `tool.py` is loading into `OrderedDict`, and this codebase’s encoder preserves `OrderedDict` insertion order instead of re-sorting it. I’m checking the encoder path to keep the fix minimal and safe.
+
+---
+
+<sub>⏱️ 27s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo/simplejson**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "sort_keys|OrderedDict|items\\(|iteritems|for key, value in|namedtuple_as_object|tuple_as_array",
+  "path": "/tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo/simplejson",
+  "glob": "*.py",
+  "output_mode": "content",
+  "-n": true,
+  "head_limit": 200
+}
+```
+
+</details>
+
+<details>
+<summary>6 lines</summary>
+
+```
+Output too large to read at once (30.1 KB). Saved to: /tmp/copilot-tool-output-1776670040255-qj731m.txt
+Consider using tools like grep (for searching), head/tail (for viewing start/end), view with view_range (for specific sections), or jq (for JSON) to examine portions of the output.
+
+Preview (first 500 chars):
+/tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo/simplejson/decoder.py:345:        example, :func:`collections.OrderedDict` will remember the order of
+/tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo/simplejson/tool.py:31:                            object_pairs_hook=json.OrderedDict,
+/tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3a
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 27s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo/simplejson/__init__.py.**
+
+/tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo/simplejson/__init__.py (lines 1-260)
+
+<details>
+<summary>260 lines</summary>
+
+```
+1. r"""JSON (JavaScript Object Notation) <http://json.org> is a subset of
+2. JavaScript syntax (ECMA-262 3rd edition) used as a lightweight data
+3. interchange format.
+4. 
+5. :mod:`simplejson` exposes an API familiar to users of the standard library
+6. :mod:`marshal` and :mod:`pickle` modules. It is the externally maintained
+7. version of the :mod:`json` library contained in Python 2.6+, supporting
+8. Python 2.7 and Python 3.8+, and has significant performance advantages,
+9. even without using the optional C extension for speedups.
+10. 
+11. Encoding basic Python object hierarchies::
+12. 
+13.     >>> import simplejson as json
+14.     >>> json.dumps(['foo', {'bar': ('baz', None, 1.0, 2)}])
+15.     '["foo", {"bar": ["baz", null, 1.0, 2]}]'
+16.     >>> print(json.dumps("\"foo\bar"))
+17.     "\"foo\bar"
+18.     >>> print(json.dumps(u'\u1234'))
+19.     "\u1234"
+20.     >>> print(json.dumps('\\'))
+21.     "\\"
+22.     >>> print(json.dumps({"c": 0, "b": 0, "a": 0}, sort_keys=True))
+23.     {"a": 0, "b": 0, "c": 0}
+24.     >>> from simplejson.compat import StringIO
+25.     >>> io = StringIO()
+26.     >>> json.dump(['streaming API'], io)
+27.     >>> io.getvalue()
+28.     '["streaming API"]'
+29. 
+30. Compact encoding::
+31. 
+32.     >>> import simplejson as json
+33.     >>> obj = [1,2,3,{'4': 5, '6': 7}]
+34.     >>> json.dumps(obj, separators=(',',':'), sort_keys=True)
+35.     '[1,2,3,{"4":5,"6":7}]'
+36. 
+37. Pretty printing::
+38. 
+39.     >>> import simplejson as json
+40.     >>> print(json.dumps({'4': 5, '6': 7}, sort_keys=True, indent='    '))
+41.     {
+42.         "4": 5,
+43.         "6": 7
+44.     }
+45. 
+46. Decoding JSON::
+47. 
+48.     >>> import simplejson as json
+49.     >>> obj = [u'foo', {u'bar': [u'baz', None, 1.0, 2]}]
+50.     >>> json.loads('["foo", {"bar":["baz", null, 1.0, 2]}]') == obj
+51.     True
+52.     >>> json.loads('"\\"foo\\bar"') == u'"foo\x08ar'
+53.     True
+54.     >>> from simplejson.compat import StringIO
+55.     >>> io = StringIO('["streaming API"]')
+56.     >>> json.load(io)[0] == 'streaming API'
+57.     True
+58. 
+59. Specializing JSON object decoding::
+60. 
+61.     >>> import simplejson as json
+62.     >>> def as_complex(dct):
+63.     ...     if '__complex__' in dct:
+64.     ...         return complex(dct['real'], dct['imag'])
+65.     ...     return dct
+66.     ...
+67.     >>> json.loads('{"__complex__": true, "real": 1, "imag": 2}',
+68.     ...     object_hook=as_complex)
+69.     (1+2j)
+70.     >>> from decimal import Decimal
+71.     >>> json.loads('1.1', parse_float=Decimal) == Decimal('1.1')
+72.     True
+73. 
+74. Specializing JSON object encoding::
+75. 
+76.     >>> import simplejson as json
+77.     >>> def encode_complex(obj):
+78.     ...     if isinstance(obj, complex):
+79.     ...         return [obj.real, obj.imag]
+80.     ...     raise TypeError('Object of type %s is not JSON serializable' %
+81.     ...                     obj.__class__.__name__)
+82.     ...
+83.     >>> json.dumps(2 + 1j, default=encode_complex)
+84.     '[2.0, 1.0]'
+85.     >>> json.JSONEncoder(default=encode_complex).encode(2 + 1j)
+86.     '[2.0, 1.0]'
+87.     >>> ''.join(json.JSONEncoder(default=encode_complex).iterencode(2 + 1j))
+88.     '[2.0, 1.0]'
+89. 
+90. Using simplejson.tool from the shell to validate and pretty-print::
+91. 
+92.     $ echo '{"json":"obj"}' | python -m simplejson.tool
+93.     {
+94.         "json": "obj"
+95.     }
+96.     $ echo '{ 1.2:3.4}' | python -m simplejson.tool
+97.     Expecting property name: line 1 column 3 (char 2)
+98. 
+99. Parsing multiple documents serialized as JSON lines (newline-delimited JSON)::
+100. 
+101.     >>> import simplejson as json
+102.     >>> def loads_lines(docs):
+103.     ...     for doc in docs.splitlines():
+104.     ...         yield json.loads(doc)
+105.     ...
+106.     >>> sum(doc["count"] for doc in loads_lines('{"count":1}\n{"count":2}\n{"count":3}\n'))
+107.     6
+108. 
+109. Serializing multiple objects to JSON lines (newline-delimited JSON)::
+110. 
+111.     >>> import simplejson as json
+112.     >>> def dumps_lines(objs):
+113.     ...     for obj in objs:
+114.     ...         yield json.dumps(obj, separators=(',',':')) + '\n'
+115.     ...
+116.     >>> ''.join(dumps_lines([{'count': 1}, {'count': 2}, {'count': 3}]))
+117.     '{"count":1}\n{"count":2}\n{"count":3}\n'
+118. 
+119. """
+120. from __future__ import absolute_import
+121. __version__ = '4.0.0'
+122. __all__ = [
+123.     'dump', 'dumps', 'load', 'loads',
+124.     'JSONDecoder', 'JSONDecodeError', 'JSONEncoder',
+125.     'OrderedDict', 'simple_first', 'RawJSON'
+126. ]
+127. 
+128. __author__ = 'Bob Ippolito <bob@redivi.com>'
+129. 
+130. from decimal import Decimal
+131. 
+132. from .errors import JSONDecodeError
+133. from .raw_json import RawJSON
+134. from .decoder import JSONDecoder
+135. from .encoder import JSONEncoder, JSONEncoderForHTML
+136. 
+137. def _import_OrderedDict():
+138.     from . import ordered_dict
+139.     return ordered_dict.OrderedDict
+140. OrderedDict = _import_OrderedDict()
+141. 
+142. def _import_c_make_encoder():
+143.     try:
+144.         from ._speedups import make_encoder
+145.         return make_encoder
+146.     except ImportError:
+147.         return None
+148. 
+149. _default_encoder = JSONEncoder()
+150. 
+151. def dump(obj, fp, skipkeys=False, ensure_ascii=True, check_circular=True,
+152.          allow_nan=False, cls=None, indent=None, separators=None,
+153.          encoding='utf-8', default=None, use_decimal=True,
+154.          namedtuple_as_object=True, tuple_as_array=True,
+155.          bigint_as_string=False, sort_keys=False, item_sort_key=None,
+156.          for_json=False, ignore_nan=False, int_as_string_bitcount=None,
+157.          iterable_as_array=False, **kw):
+158.     """Serialize ``obj`` as a JSON formatted stream to ``fp`` (a
+159.     ``.write()``-supporting file-like object).
+160. 
+161.     If *skipkeys* is true then ``dict`` keys that are not basic types
+162.     (``str``, ``int``, ``long``, ``float``, ``bool``, ``None``)
+163.     will be skipped instead of raising a ``TypeError``.
+164. 
+165.     If *ensure_ascii* is false (default: ``True``), then the output may
+166.     contain non-ASCII characters, so long as they do not need to be escaped
+167.     by JSON. When it is true, all non-ASCII characters are escaped.
+168. 
+169.     If *allow_nan* is true (default: ``False``), then out of range ``float``
+170.     values (``nan``, ``inf``, ``-inf``) will be serialized to
+171.     their JavaScript equivalents (``NaN``, ``Infinity``, ``-Infinity``)
+172.     instead of raising a ValueError. See
+173.     *ignore_nan* for ECMA-262 compliant behavior.
+174. 
+175.     If *indent* is a string, then JSON array elements and object members
+176.     will be pretty-printed with a newline followed by that string repeated
+177.     for each level of nesting. ``None`` (the default) selects the most compact
+178.     representation without any newlines.
+179. 
+180.     If specified, *separators* should be an
+181.     ``(item_separator, key_separator)`` tuple.  The default is ``(', ', ': ')``
+182.     if *indent* is ``None`` and ``(',', ': ')`` otherwise.  To get the most
+183.     compact JSON representation, you should specify ``(',', ':')`` to eliminate
+184.     whitespace.
+185. 
+186.     *encoding* is the character encoding for str instances, default is UTF-8.
+187. 
+188.     *default(obj)* is a function that should return a serializable version
+189.     of obj or raise ``TypeError``. The default simply raises ``TypeError``.
+190. 
+191.     If *use_decimal* is true (default: ``True``) then decimal.Decimal
+192.     will be natively serialized to JSON with full precision.
+193. 
+194.     If *namedtuple_as_object* is true (default: ``True``),
+195.     :class:`tuple` subclasses with ``_asdict()`` methods will be encoded
+196.     as JSON objects.
+197. 
+198.     If *tuple_as_array* is true (default: ``True``),
+199.     :class:`tuple` (and subclasses) will be encoded as JSON arrays.
+200. 
+201.     If *iterable_as_array* is true (default: ``False``),
+202.     any object not in the above table that implements ``__iter__()``
+203.     will be encoded as a JSON array.
+204. 
+205.     If *bigint_as_string* is true (default: ``False``), ints 2**53 and higher
+206.     or lower than -2**53 will be encoded as strings. This is to avoid the
+207.     rounding that happens in Javascript otherwise. Note that this is still a
+208.     lossy operation that will not round-trip correctly and should be used
+209.     sparingly.
+210. 
+211.     If *int_as_string_bitcount* is a positive number (n), then int of size
+212.     greater than or equal to 2**n or lower than or equal to -2**n will be
+213.     encoded as strings.
+214. 
+215.     If specified, *item_sort_key* is a callable used to sort the items in
+216.     each dictionary. This is useful if you want to sort items other than
+217.     in alphabetical order by key. This option takes precedence over
+218.     *sort_keys*.
+219. 
+220.     If *sort_keys* is true (default: ``False``), the output of dictionaries
+221.     will be sorted by item.
+222. 
+223.     If *for_json* is true (default: ``False``), objects with a ``for_json()``
+224.     method will use the return value of that method for encoding as JSON
+225.     instead of the object.
+226. 
+227.     If *ignore_nan* is true (default: ``False``), then out of range
+228.     :class:`float` values (``nan``, ``inf``, ``-inf``) will be serialized as
+229.     ``null`` in compliance with the ECMA-262 specification. If true, this will
+230.     override *allow_nan*.
+231. 
+232.     To use a custom ``JSONEncoder`` subclass (e.g. one that overrides the
+233.     ``.default()`` method to serialize additional types), specify it with
+234.     the ``cls`` kwarg. NOTE: You should use *default* or *for_json* instead
+235.     of subclassing whenever possible.
+236. 
+237.     """
+238.     # cached encoder
+239.     if (not skipkeys and ensure_ascii and
+240.         check_circular and not allow_nan and
+241.         cls is None and indent is None and separators is None and
+242.         encoding == 'utf-8' and default is None and use_decimal
+243.         and namedtuple_as_object and tuple_as_array and not iterable_as_array
+244.         and not bigint_as_string and not sort_keys
+245.         and not item_sort_key and not for_json
+246.         and not ignore_nan and int_as_string_bitcount is None
+247.         and not kw
+248.     ):
+249.         iterable = _default_encoder.iterencode(obj)
+250.     else:
+251.         if cls is None:
+252.             cls = JSONEncoder
+253.         iterable = cls(skipkeys=skipkeys, ensure_ascii=ensure_ascii,
+254.             check_circular=check_circular, allow_nan=allow_nan, indent=indent,
+255.             separators=separators, encoding=encoding,
+256.             default=default, use_decimal=use_decimal,
+257.             namedtuple_as_object=namedtuple_as_object,
+258.             tuple_as_array=tuple_as_array,
+259.             iterable_as_array=iterable_as_array,
+260.             bigint_as_string=bigint_as_string,
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 27s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo/simplejson/encoder.py.**
+
+/tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo/simplejson/encoder.py (lines 1-340)
+
+<details>
+<summary>340 lines</summary>
+
+```
+1. """Implementation of JSONEncoder
+2. """
+3. from __future__ import absolute_import
+4. import re
+5. from operator import itemgetter
+6. # Do not import Decimal directly to avoid reload issues
+7. import decimal
+8. import sys
+9. from .compat import binary_type, text_type, string_types, integer_types, PY3
+10. 
+11. # PEP 678 add_note() is available on Python 3.11+
+12. _HAS_ADD_NOTE = sys.version_info >= (3, 11)
+13. 
+14. def _import_speedups():
+15.     try:
+16.         from . import _speedups
+17.         return (_speedups.encode_basestring_ascii,
+18.                 _speedups.encode_basestring,
+19.                 _speedups.make_encoder)
+20.     except ImportError:
+21.         return None, None, None
+22. c_encode_basestring_ascii, c_encode_basestring, c_make_encoder = (
+23.     _import_speedups())
+24. 
+25. from .decoder import PosInf
+26. from .raw_json import RawJSON
+27. 
+28. ESCAPE = re.compile(r'[\x00-\x1f\\"]')
+29. ESCAPE_ASCII = re.compile(r'([\\"]|[^\ -~])')
+30. HAS_UTF8 = re.compile(r'[\x80-\xff]')
+31. ESCAPE_DCT = {
+32.     '\\': '\\\\',
+33.     '"': '\\"',
+34.     '\b': '\\b',
+35.     '\f': '\\f',
+36.     '\n': '\\n',
+37.     '\r': '\\r',
+38.     '\t': '\\t',
+39. }
+40. for i in range(0x20):
+41.     ESCAPE_DCT.setdefault(chr(i), '\\u%04x' % (i,))
+42. del i
+43. 
+44. FLOAT_REPR = repr
+45. 
+46. # dict-like types that should be encoded as JSON objects.
+47. # frozendict is a builtin added in CPython 3.15 (PEP 814).
+48. if sys.version_info >= (3, 15):
+49.     _dict_types = (dict, frozendict)
+50. else:
+51.     _dict_types = dict
+52. 
+53. def py_encode_basestring(s, _PY3=PY3, _q=u'"'):
+54.     """Return a JSON representation of a Python string
+55. 
+56.     """
+57.     if _PY3:
+58.         if isinstance(s, bytes):
+59.             s = str(s, 'utf-8')
+60.         elif type(s) is not str:
+61.             # convert an str subclass instance to exact str
+62.             # raise a TypeError otherwise
+63.             s = str.__str__(s)
+64.     else:
+65.         if isinstance(s, str) and HAS_UTF8.search(s) is not None:
+66.             s = unicode(s, 'utf-8')
+67.         elif type(s) not in (str, unicode):
+68.             # convert an str subclass instance to exact str
+69.             # convert a unicode subclass instance to exact unicode
+70.             # raise a TypeError otherwise
+71.             if isinstance(s, str):
+72.                 s = str.__str__(s)
+73.             else:
+74.                 s = unicode.__getnewargs__(s)[0]
+75.     def replace(match):
+76.         return ESCAPE_DCT[match.group(0)]
+77.     return _q + ESCAPE.sub(replace, s) + _q
+78. 
+79. 
+80. def py_encode_basestring_ascii(s, _PY3=PY3):
+81.     """Return an ASCII-only JSON representation of a Python string
+82. 
+83.     """
+84.     if _PY3:
+85.         if isinstance(s, bytes):
+86.             s = str(s, 'utf-8')
+87.         elif type(s) is not str:
+88.             # convert an str subclass instance to exact str
+89.             # raise a TypeError otherwise
+90.             s = str.__str__(s)
+91.     else:
+92.         if isinstance(s, str) and HAS_UTF8.search(s) is not None:
+93.             s = unicode(s, 'utf-8')
+94.         elif type(s) not in (str, unicode):
+95.             # convert an str subclass instance to exact str
+96.             # convert a unicode subclass instance to exact unicode
+97.             # raise a TypeError otherwise
+98.             if isinstance(s, str):
+99.                 s = str.__str__(s)
+100.             else:
+101.                 s = unicode.__getnewargs__(s)[0]
+102.     def replace(match):
+103.         s = match.group(0)
+104.         try:
+105.             return ESCAPE_DCT[s]
+106.         except KeyError:
+107.             n = ord(s)
+108.             if n < 0x10000:
+109.                 return '\\u%04x' % (n,)
+110.             else:
+111.                 # surrogate pair
+112.                 n -= 0x10000
+113.                 s1 = 0xd800 | ((n >> 10) & 0x3ff)
+114.                 s2 = 0xdc00 | (n & 0x3ff)
+115.                 return '\\u%04x\\u%04x' % (s1, s2)
+116.     return '"' + str(ESCAPE_ASCII.sub(replace, s)) + '"'
+117. 
+118. 
+119. encode_basestring_ascii = (
+120.     c_encode_basestring_ascii or py_encode_basestring_ascii)
+121. 
+122. encode_basestring = (
+123.     c_encode_basestring or py_encode_basestring)
+124. 
+125. class JSONEncoder(object):
+126.     """Extensible JSON <http://json.org> encoder for Python data structures.
+127. 
+128.     Supports the following objects and types by default:
+129. 
+130.     +-------------------+---------------+
+131.     | Python            | JSON          |
+132.     +===================+===============+
+133.     | dict, namedtuple  | object        |
+134.     +-------------------+---------------+
+135.     | list, tuple       | array         |
+136.     +-------------------+---------------+
+137.     | str, unicode      | string        |
+138.     +-------------------+---------------+
+139.     | int, long, float  | number        |
+140.     +-------------------+---------------+
+141.     | True              | true          |
+142.     +-------------------+---------------+
+143.     | False             | false         |
+144.     +-------------------+---------------+
+145.     | None              | null          |
+146.     +-------------------+---------------+
+147. 
+148.     To extend this to recognize other objects, subclass and implement a
+149.     ``.default()`` method with another method that returns a serializable
+150.     object for ``o`` if possible, otherwise it should call the superclass
+151.     implementation (to raise ``TypeError``).
+152. 
+153.     """
+154.     item_separator = ', '
+155.     key_separator = ': '
+156. 
+157.     def __init__(self, skipkeys=False, ensure_ascii=True,
+158.                  check_circular=True, allow_nan=False, sort_keys=False,
+159.                  indent=None, separators=None, encoding='utf-8', default=None,
+160.                  use_decimal=True, namedtuple_as_object=True,
+161.                  tuple_as_array=True, bigint_as_string=False,
+162.                  item_sort_key=None, for_json=False, ignore_nan=False,
+163.                  int_as_string_bitcount=None, iterable_as_array=False):
+164.         """Constructor for JSONEncoder, with sensible defaults.
+165. 
+166.         If skipkeys is false, then it is a TypeError to attempt
+167.         encoding of keys that are not str, int, long, float or None.  If
+168.         skipkeys is True, such items are simply skipped.
+169. 
+170.         If ensure_ascii is true, the output is guaranteed to be str
+171.         objects with all incoming unicode characters escaped.  If
+172.         ensure_ascii is false, the output will be unicode object.
+173. 
+174.         If check_circular is true, then lists, dicts, and custom encoded
+175.         objects will be checked for circular references during encoding to
+176.         prevent an infinite recursion (which would cause an OverflowError).
+177.         Otherwise, no such check takes place.
+178. 
+179.         If allow_nan is true (default: False), then out of range float
+180.         values (nan, inf, -inf) will be serialized to
+181.         their JavaScript equivalents (NaN, Infinity, -Infinity)
+182.         instead of raising a ValueError. See
+183.         ignore_nan for ECMA-262 compliant behavior.
+184. 
+185.         If sort_keys is true, then the output of dictionaries will be
+186.         sorted by key; this is useful for regression tests to ensure
+187.         that JSON serializations can be compared on a day-to-day basis.
+188. 
+189.         If indent is a string, then JSON array elements and object members
+190.         will be pretty-printed with a newline followed by that string repeated
+191.         for each level of nesting. ``None`` (the default) selects the most compact
+192.         representation without any newlines. For backwards compatibility with
+193.         versions of simplejson earlier than 2.1.0, an integer is also accepted
+194.         and is converted to a string with that many spaces.
+195. 
+196.         If specified, separators should be an (item_separator, key_separator)
+197.         tuple.  The default is (', ', ': ') if *indent* is ``None`` and
+198.         (',', ': ') otherwise.  To get the most compact JSON representation,
+199.         you should specify (',', ':') to eliminate whitespace.
+200. 
+201.         If specified, default is a function that gets called for objects
+202.         that can't otherwise be serialized.  It should return a JSON encodable
+203.         version of the object or raise a ``TypeError``.
+204. 
+205.         If encoding is not None, then all input strings will be
+206.         transformed into unicode using that encoding prior to JSON-encoding.
+207.         The default is UTF-8.
+208. 
+209.         If use_decimal is true (default: ``True``), ``decimal.Decimal`` will
+210.         be supported directly by the encoder. For the inverse, decode JSON
+211.         with ``parse_float=decimal.Decimal``.
+212. 
+213.         If namedtuple_as_object is true (the default), objects with
+214.         ``_asdict()`` methods will be encoded as JSON objects.
+215. 
+216.         If tuple_as_array is true (the default), tuple (and subclasses) will
+217.         be encoded as JSON arrays.
+218. 
+219.         If *iterable_as_array* is true (default: ``False``),
+220.         any object not in the above table that implements ``__iter__()``
+221.         will be encoded as a JSON array.
+222. 
+223.         If bigint_as_string is true (not the default), ints 2**53 and higher
+224.         or lower than -2**53 will be encoded as strings. This is to avoid the
+225.         rounding that happens in Javascript otherwise.
+226. 
+227.         If int_as_string_bitcount is a positive number (n), then int of size
+228.         greater than or equal to 2**n or lower than or equal to -2**n will be
+229.         encoded as strings.
+230. 
+231.         If specified, item_sort_key is a callable used to sort the items in
+232.         each dictionary. This is useful if you want to sort items other than
+233.         in alphabetical order by key.
+234. 
+235.         If for_json is true (not the default), objects with a ``for_json()``
+236.         method will use the return value of that method for encoding as JSON
+237.         instead of the object.
+238. 
+239.         If *ignore_nan* is true (default: ``False``), then out of range
+240.         :class:`float` values (``nan``, ``inf``, ``-inf``) will be serialized
+241.         as ``null`` in compliance with the ECMA-262 specification. If true,
+242.         this will override *allow_nan*.
+243. 
+244.         """
+245. 
+246.         self.skipkeys = skipkeys
+247.         self.ensure_ascii = ensure_ascii
+248.         self.check_circular = check_circular
+249.         self.allow_nan = allow_nan
+250.         self.sort_keys = sort_keys
+251.         self.use_decimal = use_decimal
+252.         self.namedtuple_as_object = namedtuple_as_object
+253.         self.tuple_as_array = tuple_as_array
+254.         self.iterable_as_array = iterable_as_array
+255.         self.bigint_as_string = bigint_as_string
+256.         self.item_sort_key = item_sort_key
+257.         self.for_json = for_json
+258.         self.ignore_nan = ignore_nan
+259.         self.int_as_string_bitcount = int_as_string_bitcount
+260.         if indent is not None and not isinstance(indent, string_types):
+261.             indent = indent * ' '
+262.         self.indent = indent
+263.         if separators is not None:
+264.             self.item_separator, self.key_separator = separators
+265.         elif indent is not None:
+266.             self.item_separator = ','
+267.         if default is not None:
+268.             self.default = default
+269.         self.encoding = encoding
+270. 
+271.     def default(self, o):
+272.         """Implement this method in a subclass such that it returns
+273.         a serializable object for ``o``, or calls the base implementation
+274.         (to raise a ``TypeError``).
+275. 
+276.         For example, to support arbitrary iterators, you could
+277.         implement default like this::
+278. 
+279.             def default(self, o):
+280.                 try:
+281.                     iterable = iter(o)
+282.                 except TypeError:
+283.                     pass
+284.                 else:
+285.                     return list(iterable)
+286.                 return JSONEncoder.default(self, o)
+287. 
+288.         """
+289.         raise TypeError('Object of type %s is not JSON serializable' %
+290.                         o.__class__.__name__)
+291. 
+292.     def encode(self, o):
+293.         """Return a JSON string representation of a Python data structure.
+294. 
+295.         >>> from simplejson import JSONEncoder
+296.         >>> JSONEncoder().encode({"foo": ["bar", "baz"]})
+297.         '{"foo": ["bar", "baz"]}'
+298. 
+299.         """
+300.         # This is for extremely simple cases and benchmarks.
+301.         if isinstance(o, binary_type):
+302.             _encoding = self.encoding
+303.             if (_encoding is not None and not (_encoding == 'utf-8')):
+304.                 o = text_type(o, _encoding)
+305.         if isinstance(o, string_types):
+306.             if self.ensure_ascii:
+307.                 return encode_basestring_ascii(o)
+308.             else:
+309.                 return encode_basestring(o)
+310.         # This doesn't pass the iterator directly to ''.join() because the
+311.         # exceptions aren't as detailed.  The list call should be roughly
+312.         # equivalent to the PySequence_Fast that ''.join() would do.
+313.         chunks = self.iterencode(o)
+314.         if not isinstance(chunks, (list, tuple)):
+315.             chunks = list(chunks)
+316.         if self.ensure_ascii:
+317.             return ''.join(chunks)
+318.         else:
+319.             return u''.join(chunks)
+320. 
+321.     def iterencode(self, o):
+322.         """Encode the given object and yield each string
+323.         representation as available.
+324. 
+325.         For example::
+326. 
+327.             for chunk in JSONEncoder().iterencode(bigobject):
+328.                 mysocket.write(chunk)
+329. 
+330.         """
+331.         if self.check_circular:
+332.             markers = {}
+333.         else:
+334.             markers = None
+335.         if self.ensure_ascii:
+336.             _encoder = encode_basestring_ascii
+337.         else:
+338.             _encoder = encode_basestring
+339.         if self.encoding != 'utf-8' and self.encoding is not None:
+340.             def _encoder(o, _orig_encoder=_encoder, _encoding=self.encoding):
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 33s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo/simplejson/encoder.py.**
+
+/tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo/simplejson/encoder.py (lines 340-760)
+
+<details>
+<summary>421 lines</summary>
+
+```
+340.             def _encoder(o, _orig_encoder=_encoder, _encoding=self.encoding):
+341.                 if isinstance(o, binary_type):
+342.                     o = text_type(o, _encoding)
+343.                 return _orig_encoder(o)
+344. 
+345.         def floatstr(o, allow_nan=self.allow_nan, ignore_nan=self.ignore_nan,
+346.                 _repr=FLOAT_REPR, _inf=PosInf, _neginf=-PosInf):
+347.             # Check for specials. Note that this type of test is processor
+348.             # and/or platform-specific, so do tests which don't depend on
+349.             # the internals.
+350. 
+351.             if o != o:
+352.                 text = 'NaN'
+353.             elif o == _inf:
+354.                 text = 'Infinity'
+355.             elif o == _neginf:
+356.                 text = '-Infinity'
+357.             else:
+358.                 if type(o) != float:
+359.                     # See #118, do not trust custom str/repr
+360.                     o = float(o)
+361.                 return _repr(o)
+362. 
+363.             if ignore_nan:
+364.                 text = 'null'
+365.             elif not allow_nan:
+366.                 raise ValueError(
+367.                     "Out of range float values are not JSON compliant: " +
+368.                     repr(o))
+369. 
+370.             return text
+371. 
+372.         key_memo = {}
+373.         int_as_string_bitcount = (
+374.             53 if self.bigint_as_string else self.int_as_string_bitcount)
+375.         if (c_make_encoder is not None and self.indent is None):
+376.             _iterencode = c_make_encoder(
+377.                 markers, self.default, _encoder, self.indent,
+378.                 self.key_separator, self.item_separator, self.sort_keys,
+379.                 self.skipkeys, self.allow_nan, key_memo, self.use_decimal,
+380.                 self.namedtuple_as_object, self.tuple_as_array,
+381.                 int_as_string_bitcount,
+382.                 self.item_sort_key, self.encoding, self.for_json,
+383.                 self.ignore_nan, decimal.Decimal, self.iterable_as_array)
+384.         else:
+385.             _iterencode = _make_iterencode(
+386.                 markers, self.default, _encoder, self.indent, floatstr,
+387.                 self.key_separator, self.item_separator, self.sort_keys,
+388.                 self.skipkeys, self.use_decimal,
+389.                 self.namedtuple_as_object, self.tuple_as_array,
+390.                 int_as_string_bitcount,
+391.                 self.item_sort_key, self.encoding, self.for_json,
+392.                 self.iterable_as_array, Decimal=decimal.Decimal)
+393.         try:
+394.             return _iterencode(o, 0)
+395.         finally:
+396.             key_memo.clear()
+397. 
+398. 
+399. class JSONEncoderForHTML(JSONEncoder):
+400.     """An encoder that produces JSON safe to embed in HTML.
+401. 
+402.     To embed JSON content in, say, a script tag on a web page, the
+403.     characters &, < and > should be escaped. They cannot be escaped
+404.     with the usual entities (e.g. &amp;) because they are not expanded
+405.     within <script> tags.
+406. 
+407.     This class also escapes the line separator and paragraph separator
+408.     characters U+2028 and U+2029, irrespective of the ensure_ascii setting,
+409.     as these characters are not valid in JavaScript strings (see
+410.     http://timelessrepo.com/json-isnt-a-javascript-subset).
+411.     """
+412. 
+413.     def encode(self, o):
+414.         # Override JSONEncoder.encode because it has hacks for
+415.         # performance that make things more complicated.
+416.         chunks = self.iterencode(o)
+417.         if self.ensure_ascii:
+418.             return ''.join(chunks)
+419.         else:
+420.             return u''.join(chunks)
+421. 
+422.     def iterencode(self, o):
+423.         chunks = super(JSONEncoderForHTML, self).iterencode(o)
+424.         for chunk in chunks:
+425.             chunk = chunk.replace('&', '\\u0026')
+426.             chunk = chunk.replace('<', '\\u003c')
+427.             chunk = chunk.replace('>', '\\u003e')
+428. 
+429.             if not self.ensure_ascii:
+430.                 chunk = chunk.replace(u'\u2028', '\\u2028')
+431.                 chunk = chunk.replace(u'\u2029', '\\u2029')
+432. 
+433.             yield chunk
+434. 
+435. 
+436. def _make_iterencode(markers, _default, _encoder, _indent, _floatstr,
+437.         _key_separator, _item_separator, _sort_keys, _skipkeys,
+438.         _use_decimal, _namedtuple_as_object, _tuple_as_array,
+439.         _int_as_string_bitcount, _item_sort_key,
+440.         _encoding,_for_json,
+441.         _iterable_as_array,
+442.         ## HACK: hand-optimized bytecode; turn globals into locals
+443.         _PY3=PY3,
+444.         ValueError=ValueError,
+445.         string_types=string_types,
+446.         Decimal=None,
+447.         dict=dict,
+448.         _dict_types=_dict_types,
+449.         float=float,
+450.         id=id,
+451.         integer_types=integer_types,
+452.         isinstance=isinstance,
+453.         list=list,
+454.         str=str,
+455.         tuple=tuple,
+456.         iter=iter,
+457.     ):
+458.     if _use_decimal and Decimal is None:
+459.         Decimal = decimal.Decimal
+460.     if _item_sort_key and not callable(_item_sort_key):
+461.         raise TypeError("item_sort_key must be None or callable")
+462.     elif _sort_keys and not _item_sort_key:
+463.         _item_sort_key = itemgetter(0)
+464. 
+465.     if (_int_as_string_bitcount is not None and
+466.         (_int_as_string_bitcount <= 0 or
+467.          not isinstance(_int_as_string_bitcount, integer_types))):
+468.         raise TypeError("int_as_string_bitcount must be a positive integer")
+469. 
+470.     def call_method(obj, method_name):
+471.         method = getattr(obj, method_name, None)
+472.         if callable(method):
+473.             try:
+474.                 return (method(),)
+475.             except TypeError:
+476.                 pass
+477.         return None
+478. 
+479.     def _encode_int(value):
+480.         skip_quoting = (
+481.             _int_as_string_bitcount is None
+482.             or
+483.             _int_as_string_bitcount < 1
+484.         )
+485.         if type(value) not in integer_types:
+486.             # See #118, do not trust custom str/repr
+487.             value = int(value)
+488.         if (
+489.             skip_quoting or
+490.             (-1 << _int_as_string_bitcount)
+491.             < value <
+492.             (1 << _int_as_string_bitcount)
+493.         ):
+494.             return str(value)
+495.         return '"' + str(value) + '"'
+496. 
+497.     def _iterencode_list(lst, _current_indent_level):
+498.         if not lst:
+499.             yield '[]'
+500.             return
+501.         if markers is not None:
+502.             markerid = id(lst)
+503.             if markerid in markers:
+504.                 raise ValueError("Circular reference detected")
+505.             markers[markerid] = lst
+506.         buf = '['
+507.         if _indent is not None:
+508.             _current_indent_level += 1
+509.             newline_indent = '\n' + (_indent * _current_indent_level)
+510.             separator = _item_separator + newline_indent
+511.             buf += newline_indent
+512.         else:
+513.             newline_indent = None
+514.             separator = _item_separator
+515.         first = True
+516.         for i, value in enumerate(lst):
+517.             if first:
+518.                 first = False
+519.             else:
+520.                 buf = separator
+521.             try:
+522.                 if isinstance(value, string_types):
+523.                     yield buf + _encoder(value)
+524.                 elif _PY3 and isinstance(value, bytes) and _encoding is not None:
+525.                     yield buf + _encoder(value)
+526.                 elif isinstance(value, RawJSON):
+527.                     yield buf + value.encoded_json
+528.                 elif value is None:
+529.                     yield buf + 'null'
+530.                 elif value is True:
+531.                     yield buf + 'true'
+532.                 elif value is False:
+533.                     yield buf + 'false'
+534.                 elif isinstance(value, integer_types):
+535.                     yield buf + _encode_int(value)
+536.                 elif isinstance(value, float):
+537.                     yield buf + _floatstr(value)
+538.                 elif _use_decimal and isinstance(value, Decimal):
+539.                     yield buf + str(value)
+540.                 else:
+541.                     yield buf
+542.                     for_json = _for_json and call_method(value, 'for_json')
+543.                     if for_json:
+544.                         chunks = _iterencode(for_json[0], _current_indent_level)
+545.                     elif isinstance(value, list):
+546.                         chunks = _iterencode_list(value, _current_indent_level)
+547.                     else:
+548.                         _asdict = _namedtuple_as_object and call_method(value, '_asdict')
+549.                         if _asdict:
+550.                             dct = _asdict[0]
+551.                             if not isinstance(dct, dict):
+552.                                 raise TypeError("_asdict() must return a dict, not %s" % (type(dct).__name__,))
+553.                             chunks = _iterencode_dict(dct,
+554.                                                       _current_indent_level)
+555.                         elif _tuple_as_array and isinstance(value, tuple):
+556.                             chunks = _iterencode_list(value, _current_indent_level)
+557.                         elif isinstance(value, _dict_types):
+558.                             chunks = _iterencode_dict(value, _current_indent_level)
+559.                         else:
+560.                             chunks = _iterencode(value, _current_indent_level)
+561.                     for chunk in chunks:
+562.                         yield chunk
+563.             except BaseException as exc:
+564.                 if _HAS_ADD_NOTE:
+565.                     exc.add_note(
+566.                         'when serializing %s item %d'
+567.                         % (type(lst).__name__, i))
+568.                 raise
+569.         if first:
+570.             # iterable_as_array misses the fast path at the top
+571.             yield '[]'
+572.         else:
+573.             if newline_indent is not None:
+574.                 _current_indent_level -= 1
+575.                 yield '\n' + (_indent * _current_indent_level)
+576.             yield ']'
+577.         if markers is not None:
+578.             del markers[markerid]
+579. 
+580.     def _stringify_key(key):
+581.         if isinstance(key, string_types): # pragma: no cover
+582.             pass
+583.         elif _PY3 and isinstance(key, bytes) and _encoding is not None:
+584.             key = str(key, _encoding)
+585.         elif isinstance(key, float):
+586.             key = _floatstr(key)
+587.         elif key is True:
+588.             key = 'true'
+589.         elif key is False:
+590.             key = 'false'
+591.         elif key is None:
+592.             key = 'null'
+593.         elif isinstance(key, integer_types):
+594.             if type(key) not in integer_types:
+595.                 # See #118, do not trust custom str/repr
+596.                 key = int(key)
+597.             key = str(key)
+598.         elif _use_decimal and isinstance(key, Decimal):
+599.             key = str(key)
+600.         elif _skipkeys:
+601.             key = None
+602.         else:
+603.             raise TypeError('keys must be str, int, float, bool or None, '
+604.                             'not %s' % key.__class__.__name__)
+605.         return key
+606. 
+607.     def _iterencode_dict(dct, _current_indent_level):
+608.         if not dct:
+609.             yield '{}'
+610.             return
+611.         if markers is not None:
+612.             markerid = id(dct)
+613.             if markerid in markers:
+614.                 raise ValueError("Circular reference detected")
+615.             markers[markerid] = dct
+616.         yield '{'
+617.         if _indent is not None:
+618.             _current_indent_level += 1
+619.             newline_indent = '\n' + (_indent * _current_indent_level)
+620.             item_separator = _item_separator + newline_indent
+621.             yield newline_indent
+622.         else:
+623.             newline_indent = None
+624.             item_separator = _item_separator
+625.         first = True
+626.         if _PY3:
+627.             iteritems = dct.items()
+628.         else:
+629.             iteritems = dct.iteritems()
+630.         if _item_sort_key and not getattr(dct, '_preserve_order', False):
+631.             items = []
+632.             for k, v in dct.items():
+633.                 if not isinstance(k, string_types):
+634.                     k = _stringify_key(k)
+635.                     if k is None:
+636.                         continue
+637.                 items.append((k, v))
+638.             items.sort(key=_item_sort_key)
+639.         else:
+640.             items = iteritems
+641.         for key, value in items:
+642.             if not (_item_sort_key or isinstance(key, string_types)):
+643.                 key = _stringify_key(key)
+644.                 if key is None:
+645.                     # _skipkeys must be True
+646.                     continue
+647.             if first:
+648.                 first = False
+649.             else:
+650.                 yield item_separator
+651.             yield _encoder(key)
+652.             yield _key_separator
+653.             try:
+654.                 if isinstance(value, string_types):
+655.                     yield _encoder(value)
+656.                 elif _PY3 and isinstance(value, bytes) and _encoding is not None:
+657.                     yield _encoder(value)
+658.                 elif isinstance(value, RawJSON):
+659.                     yield value.encoded_json
+660.                 elif value is None:
+661.                     yield 'null'
+662.                 elif value is True:
+663.                     yield 'true'
+664.                 elif value is False:
+665.                     yield 'false'
+666.                 elif isinstance(value, integer_types):
+667.                     yield _encode_int(value)
+668.                 elif isinstance(value, float):
+669.                     yield _floatstr(value)
+670.                 elif _use_decimal and isinstance(value, Decimal):
+671.                     yield str(value)
+672.                 else:
+673.                     for_json = _for_json and call_method(value, 'for_json')
+674.                     if for_json:
+675.                         chunks = _iterencode(for_json[0], _current_indent_level)
+676.                     elif isinstance(value, list):
+677.                         chunks = _iterencode_list(value, _current_indent_level)
+678.                     else:
+679.                         _asdict = _namedtuple_as_object and call_method(value, '_asdict')
+680.                         if _asdict:
+681.                             dct = _asdict[0]
+682.                             if not isinstance(dct, dict):
+683.                                 raise TypeError("_asdict() must return a dict, not %s" % (type(dct).__name__,))
+684.                             chunks = _iterencode_dict(dct,
+685.                                                       _current_indent_level)
+686.                         elif _tuple_as_array and isinstance(value, tuple):
+687.                             chunks = _iterencode_list(value, _current_indent_level)
+688.                         elif isinstance(value, _dict_types):
+689.                             chunks = _iterencode_dict(value, _current_indent_level)
+690.                         else:
+691.                             chunks = _iterencode(value, _current_indent_level)
+692.                     for chunk in chunks:
+693.                         yield chunk
+694.             except BaseException as exc:
+695.                 if _HAS_ADD_NOTE:
+696.                     exc.add_note(
+697.                         'when serializing %s item %r'
+698.                         % (type(dct).__name__, key))
+699.                 raise
+700.         if newline_indent is not None:
+701.             _current_indent_level -= 1
+702.             yield '\n' + (_indent * _current_indent_level)
+703.         yield '}'
+704.         if markers is not None:
+705.             del markers[markerid]
+706. 
+707.     def _iterencode(o, _current_indent_level):
+708.         if isinstance(o, string_types):
+709.             yield _encoder(o)
+710.         elif _PY3 and isinstance(o, bytes) and _encoding is not None:
+711.             yield _encoder(o)
+712.         elif isinstance(o, RawJSON):
+713.             yield o.encoded_json
+714.         elif o is None:
+715.             yield 'null'
+716.         elif o is True:
+717.             yield 'true'
+718.         elif o is False:
+719.             yield 'false'
+720.         elif isinstance(o, integer_types):
+721.             yield _encode_int(o)
+722.         elif isinstance(o, float):
+723.             yield _floatstr(o)
+724.         else:
+725.             for_json = _for_json and call_method(o, 'for_json')
+726.             if for_json:
+727.                 for chunk in _iterencode(for_json[0], _current_indent_level):
+728.                     yield chunk
+729.             elif isinstance(o, list):
+730.                 for chunk in _iterencode_list(o, _current_indent_level):
+731.                     yield chunk
+732.             else:
+733.                 _asdict = _namedtuple_as_object and call_method(o, '_asdict')
+734.                 if _asdict:
+735.                     dct = _asdict[0]
+736.                     if not isinstance(dct, dict):
+737.                         raise TypeError("_asdict() must return a dict, not %s" % (type(dct).__name__,))
+738.                     for chunk in _iterencode_dict(dct, _current_indent_level):
+739.                         yield chunk
+740.                 elif (_tuple_as_array and isinstance(o, tuple)):
+741.                     for chunk in _iterencode_list(o, _current_indent_level):
+742.                         yield chunk
+743.                 elif isinstance(o, _dict_types):
+744.                     for chunk in _iterencode_dict(o, _current_indent_level):
+745.                         yield chunk
+746.                 elif _use_decimal and isinstance(o, Decimal):
+747.                     yield str(o)
+748.                 else:
+749.                     while _iterable_as_array:
+750.                         # Markers are not checked here because it is valid for
+751.                         # an iterable to return self.
+752.                         try:
+753.                             o = iter(o)
+754.                         except TypeError:
+755.                             break
+756.                         for chunk in _iterencode_list(o, _current_indent_level):
+757.                             yield chunk
+758.                         return
+759.                     if markers is not None:
+760.                         markerid = id(o)
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 33s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo/simplejson/encoder.py**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "_dict_types|item_sort_key|sort_keys|OrderedDict",
+  "path": "/tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo/simplejson/encoder.py",
+  "output_mode": "content",
+  "-n": true,
+  "head_limit": 200
+}
+```
+
+</details>
+
+<details>
+<summary>25 lines</summary>
+
+```
+/tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo/simplejson/encoder.py:49:    _dict_types = (dict, frozendict)
+/tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo/simplejson/encoder.py:51:    _dict_types = dict
+/tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo/simplejson/encoder.py:158:                 check_circular=True, allow_nan=False, sort_keys=False,
+/tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo/simplejson/encoder.py:162:                 item_sort_key=None, for_json=False, ignore_nan=False,
+/tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo/simplejson/encoder.py:185:        If sort_keys is true, then the output of dictionaries will be
+/tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo/simplejson/encoder.py:231:        If specified, item_sort_key is a callable used to sort the items in
+/tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo/simplejson/encoder.py:250:        self.sort_keys = sort_keys
+/tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo/simplejson/encoder.py:256:        self.item_sort_key = item_sort_key
+/tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo/simplejson/encoder.py:378:                self.key_separator, self.item_separator, self.sort_keys,
+/tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo/simplejson/encoder.py:382:                self.item_sort_key, self.encoding, self.for_json,
+/tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo/simplejson/encoder.py:387:                self.key_separator, self.item_separator, self.sort_keys,
+/tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo/simplejson/encoder.py:391:                self.item_sort_key, self.encoding, self.for_json,
+/tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo/simplejson/encoder.py:437:        _key_separator, _item_separator, _sort_keys, _skipkeys,
+/tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo/simplejson/encoder.py:439:        _int_as_string_bitcount, _item_sort_key,
+/tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo/simplejson/encoder.py:448:        _dict_types=_dict_types,
+/tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo/simplejson/encoder.py:460:    if _item_sort_key and not callable(_item_sort_key):
+/tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo/simplejson/encoder.py:461:        raise TypeError("item_sort_key must be None or callable")
+/tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo/simplejson/encoder.py:462:    elif _sort_keys and not _item_sort_key:
+/tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo/simplejson/encoder.py:463:        _item_sort_key = itemgetter(0)
+/tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo/simplejson/encoder.py:557:                        elif isinstance(value, _dict_types):
+/tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo/simplejson/encoder.py:630:        if _item_sort_key and not getattr(dct, '_preserve_order', False):
+/tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo/simplejson/encoder.py:638:            items.sort(key=_item_sort_key)
+/tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo/simplejson/encoder.py:642:            if not (_item_sort_key or isinstance(key, string_types)):
+/tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo/simplejson/encoder.py:688:                        elif isinstance(value, _dict_types):
+/tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo/simplejson/encoder.py:743:                elif isinstance(o, _dict_types):
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 33s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/copilot-tool-output-1776670040255-qj731m.txt.**
+
+/tmp/copilot-tool-output-1776670040255-qj731m.txt (lines 1-200)
+
+<details>
+<summary>106 lines</summary>
+
+```
+1. /tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo/simplejson/decoder.py:345:        example, :func:`collections.OrderedDict` will remember the order of
+2. /tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo/simplejson/tool.py:31:                            object_pairs_hook=json.OrderedDict,
+3. /tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo/simplejson/tool.py:36:        json.dump(obj, outfile, sort_keys=True, indent='    ', use_decimal=True)
+4. /tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo/simplejson/__init__.py:22:    >>> print(json.dumps({"c": 0, "b": 0, "a": 0}, sort_keys=True))
+5. /tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo/simplejson/__init__.py:34:    >>> json.dumps(obj, separators=(',',':'), sort_keys=True)
+6. /tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo/simplejson/__init__.py:40:    >>> print(json.dumps({'4': 5, '6': 7}, sort_keys=True, indent='    '))
+7. /tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo/simplejson/__init__.py:125:    'OrderedDict', 'simple_first', 'RawJSON'
+8. /tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo/simplejson/__init__.py:137:def _import_OrderedDict():
+9. /tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo/simplejson/__init__.py:139:    return ordered_dict.OrderedDict
+10. /tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo/simplejson/__init__.py:140:OrderedDict = _import_OrderedDict()
+11. /tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo/simplejson/__init__.py:154:         namedtuple_as_object=True, tuple_as_array=True,
+12. /tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo/simplejson/__init__.py:155:         bigint_as_string=False, sort_keys=False, item_sort_key=None,
+13. /tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo/simplejson/__init__.py:194:    If *namedtuple_as_object* is true (default: ``True``),
+14. /tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo/simplejson/__init__.py:198:    If *tuple_as_array* is true (default: ``True``),
+15. /tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo/simplejson/__init__.py:218:    *sort_keys*.
+16. /tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo/simplejson/__init__.py:220:    If *sort_keys* is true (default: ``False``), the output of dictionaries
+17. /tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo/simplejson/__init__.py:243:        and namedtuple_as_object and tuple_as_array and not iterable_as_array
+18. /tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo/simplejson/__init__.py:244:        and not bigint_as_string and not sort_keys
+19. /tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo/simplejson/__init__.py:257:            namedtuple_as_object=namedtuple_as_object,
+20. /tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo/simplejson/__init__.py:258:            tuple_as_array=tuple_as_array,
+21. /tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo/simplejson/__init__.py:261:            sort_keys=sort_keys,
+22. /tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo/simplejson/__init__.py:276:          namedtuple_as_object=True, tuple_as_array=True,
+23. /tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo/simplejson/__init__.py:277:          bigint_as_string=False, sort_keys=False, item_sort_key=None,
+24. /tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo/simplejson/__init__.py:322:    If *namedtuple_as_object* is true (default: ``True``),
+25. /tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo/simplejson/__init__.py:326:    If *tuple_as_array* is true (default: ``True``),
+26. /tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo/simplejson/__init__.py:344:    *sort_keys*.
+27. /tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo/simplejson/__init__.py:346:    If *sort_keys* is true (default: ``False``), the output of dictionaries
+28. /tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo/simplejson/__init__.py:369:        and namedtuple_as_object and tuple_as_array and not iterable_as_array
+29. /tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo/simplejson/__init__.py:370:        and not bigint_as_string and not sort_keys
+30. /tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo/simplejson/__init__.py:383:        namedtuple_as_object=namedtuple_as_object,
+31. /tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo/simplejson/__init__.py:384:        tuple_as_array=tuple_as_array,
+32. /tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo/simplejson/__init__.py:387:        sort_keys=sort_keys,
+33. /tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo/simplejson/__init__.py:418:    example, :func:`collections.OrderedDict` will remember the order of
+34. /tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo/simplejson/__init__.py:477:    example, :func:`collections.OrderedDict` will remember the order of
+35. /tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo/simplejson/encoder.py:158:                 check_circular=True, allow_nan=False, sort_keys=False,
+36. /tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo/simplejson/encoder.py:160:                 use_decimal=True, namedtuple_as_object=True,
+37. /tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo/simplejson/encoder.py:161:                 tuple_as_array=True, bigint_as_string=False,
+38. /tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo/simplejson/encoder.py:185:        If sort_keys is true, then the output of dictionaries will be
+39. /tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo/simplejson/encoder.py:213:        If namedtuple_as_object is true (the default), objects with
+40. /tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo/simplejson/encoder.py:216:        If tuple_as_array is true (the default), tuple (and subclasses) will
+41. /tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo/simplejson/encoder.py:250:        self.sort_keys = sort_keys
+42. /tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo/simplejson/encoder.py:252:        self.namedtuple_as_object = namedtuple_as_object
+43. /tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo/simplejson/encoder.py:253:        self.tuple_as_array = tuple_as_array
+44. /tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo/simplejson/encoder.py:378:                self.key_separator, self.item_separator, self.sort_keys,
+45. /tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo/simplejson/encoder.py:380:                self.namedtuple_as_object, self.tuple_as_array,
+46. /tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo/simplejson/encoder.py:387:                self.key_separator, self.item_separator, self.sort_keys,
+47. /tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo/simplejson/encoder.py:389:                self.namedtuple_as_object, self.tuple_as_array,
+48. /tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo/simplejson/encoder.py:437:        _key_separator, _item_separator, _sort_keys, _skipkeys,
+49. /tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo/simplejson/encoder.py:438:        _use_decimal, _namedtuple_as_object, _tuple_as_array,
+50. /tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo/simplejson/encoder.py:462:    elif _sort_keys and not _item_sort_key:
+51. /tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo/simplejson/encoder.py:548:                        _asdict = _namedtuple_as_object and call_method(value, '_asdict')
+52. /tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo/simplejson/encoder.py:555:                        elif _tuple_as_array and isinstance(value, tuple):
+53. /tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo/simplejson/encoder.py:627:            iteritems = dct.items()
+54. /tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo/simplejson/encoder.py:629:            iteritems = dct.iteritems()
+55. /tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo/simplejson/encoder.py:632:            for k, v in dct.items():
+56. /tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo/simplejson/encoder.py:640:            items = iteritems
+57. /tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo/simplejson/encoder.py:641:        for key, value in items:
+58. /tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo/simplejson/encoder.py:679:                        _asdict = _namedtuple_as_object and call_method(value, '_asdict')
+59. /tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo/simplejson/encoder.py:686:                        elif _tuple_as_array and isinstance(value, tuple):
+60. /tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo/simplejson/encoder.py:733:                _asdict = _namedtuple_as_object and call_method(o, '_asdict')
+61. /tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo/simplejson/encoder.py:740:                elif (_tuple_as_array and isinstance(o, tuple)):
+62. /tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo/simplejson/ordered_dict.py:1:"""Drop-in replacement for collections.OrderedDict by Raymond Hettinger
+63. /tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo/simplejson/ordered_dict.py:19:class OrderedDict(dict, _dictmixin_base):
+64. /tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo/simplejson/ordered_dict.py:21:    # even when sort_keys=True is requested, since the caller
+65. /tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo/simplejson/ordered_dict.py:93:    def items(self):
+66. /tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo/simplejson/ordered_dict.py:109:            for key, value in other:
+67. /tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo/simplejson/ordered_dict.py:131:        iteritems = _dictmixin_base.iteritems
+68. /tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo/simplejson/ordered_dict.py:136:        return '%s(%r)' % (self.__class__.__name__, self.items())
+69. /tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo/simplejson/ordered_dict.py:149:        if isinstance(other, OrderedDict):
+70. /tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo/simplejson/ordered_dict.py:153:                       zip(self.items(), other.items()))
+71. /tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo/simplejson/tests/test_speedups.py:76:        self.assertRaises(ZeroDivisionError, test, 'sort_keys')
+72. /tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo/simplejson/tests/test_speedups.py:78:        self.assertRaises(ZeroDivisionError, test, 'namedtuple_as_object')
+73. /tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo/simplejson/tests/test_speedups.py:79:        self.assertRaises(ZeroDivisionError, test, 'tuple_as_array')
+74. /tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo/simplejson/tests/test_speedups.py:139:        result = simplejson.dumps({"a": 1}, sort_keys=True)
+75. /tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo/simplejson/tests/test_speedups.py:259:                simplejson.dumps(BadNT(), namedtuple_as_object=True)
+76. /tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo/simplejson/tests/test_speedups.py:285:        self._assert_no_leak(lambda: simplejson.dumps(data, sort_keys=True))
+77. /tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo/simplejson/tests/test_speedups.py:308:            lambda: simplejson.dumps(data, sort_keys=True))
+78. /tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo/simplejson/tests/test_speedups.py:328:            lambda: simplejson.dumps(data, tuple_as_array=True))
+79. /tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo/simplejson/tests/test_decode.py:8:from simplejson import OrderedDict
+80. /tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo/simplejson/tests/test_decode.py:52:        od = json.loads(s, object_pairs_hook=OrderedDict)
+81. /tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo/simplejson/tests/test_decode.py:53:        self.assertEqual(od, OrderedDict(p))
+82. /tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo/simplejson/tests/test_decode.py:54:        self.assertEqual(type(od), OrderedDict)
+83. /tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo/simplejson/tests/test_decode.py:57:                                    object_pairs_hook=OrderedDict,
+84. /tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo/simplejson/tests/test_decode.py:59:                         OrderedDict(p))
+85. /tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo/simplejson/tests/test_decode.py:136:            return tuple(sorted(d.items()))
+86. /tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo/simplejson/tests/test_tuple.py:12:        self.assertEqual(expect, json.dumps(t, tuple_as_array=True))
+87. /tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo/simplejson/tests/test_tuple.py:13:        self.assertRaises(TypeError, json.dumps, t, tuple_as_array=False)
+88. /tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo/simplejson/tests/test_tuple.py:16:        self.assertEqual(expect, json.dumps(t, tuple_as_array=True,
+89. /tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo/simplejson/tests/test_tuple.py:21:            json.dumps(t, tuple_as_array=False, default=repr))
+90. /tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo/simplejson/tests/test_tuple.py:31:        json.dump(t, sio, tuple_as_array=True)
+91. /tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo/simplejson/tests/test_tuple.py:34:                          tuple_as_array=False)
+92. /tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo/simplejson/tests/test_tuple.py:40:        json.dump(t, sio, tuple_as_array=True, default=repr)
+93. /tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo/simplejson/tests/test_tuple.py:44:        json.dump(t, sio, tuple_as_array=False, default=repr)
+94. /tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo/simplejson/tests/test_encode_basestring_ascii.py:46:        s = simplejson.dumps(dict(items), sort_keys=True)
+95. /tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo/simplejson/tests/test_free_threading.py:49:        expected = simplejson.dumps(data, sort_keys=True)
+96. /tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo/simplejson/tests/test_free_threading.py:54:                    simplejson.dumps(data, sort_keys=True), expected)
+97. /tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo/simplejson/tests/test_free_threading.py:77:        raw = simplejson.dumps(data, sort_keys=True)
+98. /tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo/simplejson/tests/test_free_threading.py:81:                s = simplejson.dumps(data, sort_keys=True)
+99. /tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo/simplejson/tests/test_free_threading.py:90:        enc = simplejson.JSONEncoder(sort_keys=True)
+100. /tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo/simplejson/tests/test_subinterpreters.py:49:assert simplejson.dumps({"a": 1}, sort_keys=True) == '{"a": 1}'
+101. /tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo/simplejson/tests/test_unicode.py:67:        od = json.loads(s, object_pairs_hook=json.OrderedDict)
+102. /tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo/simplejson/tests/test_unicode.py:68:        self.assertEqual(od, json.OrderedDict(p))
+103. /tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo/simplejson/tests/test_unicode.py:69:        self.assertEqual(type(od), json.OrderedDict)
+104. /tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo/simplejson/tests/test_unicode.py:72:                                    object_pairs_hook=json.OrderedDict,
+105. /tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo/simplejson/tests/test_unicode.py:74:                         json.OrderedDict(p))
+
+[Output truncated. Use view_range=[106, ...] to continue reading. In your next response, you may batch this with other view calls. File has at least 157 lines.]
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 41s</sub>
+
+### 💬 Copilot
+
+I’ve got the root cause: this repo’s custom `OrderedDict` deliberately bypasses encoder sorting, so `simplejson.tool` defeats its own `sort_keys=True` by decoding with `object_pairs_hook=json.OrderedDict` first. A one-file fix should be enough.
+
+---
+
+<sub>⏱️ 41s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo/simplejson/ordered_dict.py.**
+
+/tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo/simplejson/ordered_dict.py (lines 1-60)
+
+<details>
+<summary>60 lines</summary>
+
+```
+1. """Drop-in replacement for collections.OrderedDict by Raymond Hettinger
+2. 
+3. http://code.activestate.com/recipes/576693/
+4. 
+5. Enhanced with Python 3 compatibility and dict merge operators (PEP 584).
+6. 
+7. """
+8. import sys
+9. 
+10. _PY3 = sys.version_info[0] >= 3
+11. 
+12. if not _PY3:
+13.     from UserDict import DictMixin
+14.     _dictmixin_base = DictMixin
+15. else:
+16.     _dictmixin_base = object
+17. 
+18. 
+19. class OrderedDict(dict, _dictmixin_base):
+20.     # Signal to the encoder that key ordering should be preserved
+21.     # even when sort_keys=True is requested, since the caller
+22.     # explicitly chose an ordered container.
+23.     _preserve_order = True
+24. 
+25.     def __init__(self, *args, **kwds):
+26.         if len(args) > 1:
+27.             raise TypeError('expected at most 1 arguments, got %d' % len(args))
+28.         try:
+29.             self.__end
+30.         except AttributeError:
+31.             self.clear()
+32.         self.update(*args, **kwds)
+33. 
+34.     def clear(self):
+35.         self.__end = end = []
+36.         end += [None, end, end]         # sentinel node for doubly linked list
+37.         self.__map = {}                 # key --> [key, prev, next]
+38.         dict.clear(self)
+39. 
+40.     def __setitem__(self, key, value):
+41.         if key not in self:
+42.             end = self.__end
+43.             curr = end[1]
+44.             curr[2] = end[1] = self.__map[key] = [key, curr, end]
+45.         dict.__setitem__(self, key, value)
+46. 
+47.     def __delitem__(self, key):
+48.         dict.__delitem__(self, key)
+49.         key, prev, next = self.__map.pop(key)
+50.         prev[2] = next
+51.         next[1] = prev
+52. 
+53.     def __iter__(self):
+54.         end = self.__end
+55.         curr = end[2]
+56.         while curr is not end:
+57.             yield curr[0]
+58.             curr = curr[2]
+59. 
+60.     def __reversed__(self):
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 41s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo/simplejson/tool.py.**
+
+/tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo/simplejson/tool.py (lines 24-40)
+
+<details>
+<summary>17 lines</summary>
+
+```
+24.         infile = open(sys.argv[1], 'r')
+25.         outfile = open(sys.argv[2], 'w')
+26.     else:
+27.         raise SystemExit(sys.argv[0] + " [infile [outfile]]")
+28.     with infile:
+29.         try:
+30.             obj = json.load(infile,
+31.                             object_pairs_hook=json.OrderedDict,
+32.                             use_decimal=True)
+33.         except ValueError:
+34.             raise SystemExit(sys.exc_info()[1])
+35.     with outfile:
+36.         json.dump(obj, outfile, sort_keys=True, indent='    ', use_decimal=True)
+37.         outfile.write('\n')
+38. 
+39. 
+40. if __name__ == '__main__':
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 47s</sub>
+
+### 💬 Copilot
+
+I’m applying the smallest fix in the CLI path itself: stop forcing the parsed object into the special ordered container that intentionally disables sorting.
+
+---
+
+<sub>⏱️ 47s</sub>
+
+### ✅ `apply_patch`
+
+<details>
+<summary>Arguments</summary>
+
+```json
+"*** Begin Patch\n*** Update File: /tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo/simplejson/tool.py\n@@\n     with infile:\n         try:\n-            obj = json.load(infile,\n-                            object_pairs_hook=json.OrderedDict,\n-                            use_decimal=True)\n+            obj = json.load(infile, use_decimal=True)\n         except ValueError:\n             raise SystemExit(sys.exc_info()[1])\n*** End Patch\n"
+```
+
+</details>
+
+```
+Modified 1 file(s): /tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo/simplejson/tool.py
+```
+
+
+---
+
+<sub>⏱️ 55s</sub>
+
+### ✅ `bash`
+
+**Run tool tests in container**
+
+$ docker exec bugbash-e4c63673 bash -lc 'cd /repo && python3 -m pytest simplejson/tests/test_tool.py::TestTool::test_infile_outfile simplejson/tests/test_tool.py::TestTool::test_infile_stdout simplejson/tests/test_tool.py::TestTool::test_stdin_stdout -xvs'
+
+<details>
+<summary>11 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.11.15, pytest-9.0.3, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+collecting ... collected 3 items
+
+simplejson/tests/test_tool.py::TestTool::test_infile_outfile PASSED
+simplejson/tests/test_tool.py::TestTool::test_infile_stdout PASSED
+simplejson/tests/test_tool.py::TestTool::test_stdin_stdout PASSED
+
+============================== 3 passed in 0.10s ===============================
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 55s</sub>
+
+### ✅ `bash`
+
+**Show current patch**
+
+$ cd /tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo && git --no-pager diff -- simplejson/tool.py
+
+<details>
+<summary>16 lines</summary>
+
+```diff
+diff --git a/simplejson/tool.py b/simplejson/tool.py
+index 35627db..f790fa0 100644
+--- a/simplejson/tool.py
++++ b/simplejson/tool.py
+@@ -27,9 +27,7 @@ def main():
+         raise SystemExit(sys.argv[0] + " [infile [outfile]]")
+     with infile:
+         try:
+-            obj = json.load(infile,
+-                            object_pairs_hook=json.OrderedDict,
+-                            use_decimal=True)
++            obj = json.load(infile, use_decimal=True)
+         except ValueError:
+             raise SystemExit(sys.exc_info()[1])
+     with outfile:
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 21s</sub>
+
+### 💬 Copilot
+
+The targeted tests are green. I’m grabbing the final diff exactly as requested, then I’ll hand off the fix succinctly.
+
+---
+
+<sub>⏱️ 1m 21s</sub>
+
+### ✅ `bash`
+
+**Show final git diff**
+
+$ cd /tmp/bugbash_feature-simplejson-ordered_dict_preserve_order-logic_algorithm-f8bac317_gpt-5.4_0ml3abc7/repo && git --no-pager diff
+
+<details>
+<summary>16 lines</summary>
+
+```diff
+diff --git a/simplejson/tool.py b/simplejson/tool.py
+index 35627db..f790fa0 100644
+--- a/simplejson/tool.py
++++ b/simplejson/tool.py
+@@ -27,9 +27,7 @@ def main():
+         raise SystemExit(sys.argv[0] + " [infile [outfile]]")
+     with infile:
+         try:
+-            obj = json.load(infile,
+-                            object_pairs_hook=json.OrderedDict,
+-                            use_decimal=True)
++            obj = json.load(infile, use_decimal=True)
+         except ValueError:
+             raise SystemExit(sys.exc_info()[1])
+     with outfile:
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 21s</sub>
+
+### ✅ `bash`
+
+**Check final git status**
+
+$ git --no-pager status --short
+
+```
+M simplejson/tool.py
+?? final_prompt.txt
+<exited with exit code 0>
+```
+
+
+---
+
+<sub>⏱️ 1m 30s</sub>
+
+### 💬 Copilot
+
+Fixed `simplejson.tool` so pretty-printed output sorts keys again. The bug was that `tool.py` decoded input with `object_pairs_hook=json.OrderedDict`, and this repo’s custom `OrderedDict` explicitly preserves insertion order even when `sort_keys=True` is requested.
+
+```diff
+diff --git a/simplejson/tool.py b/simplejson/tool.py
+index 35627db..f790fa0 100644
+--- a/simplejson/tool.py
++++ b/simplejson/tool.py
+@@ -27,9 +27,7 @@ def main():
+         raise SystemExit(sys.argv[0] + " [infile [outfile]]")
+     with infile:
+         try:
+-            obj = json.load(infile,
+-                            object_pairs_hook=json.OrderedDict,
+-                            use_decimal=True)
++            obj = json.load(infile, use_decimal=True)
+         except ValueError:
+             raise SystemExit(sys.exc_info()[1])
+     with outfile:
+```
+
+The targeted `simplejson/tests/test_tool.py` cases now pass.
+
+---
+
+<sub>Generated by [GitHub Copilot CLI](https://github.com/features/copilot/cli)</sub>
