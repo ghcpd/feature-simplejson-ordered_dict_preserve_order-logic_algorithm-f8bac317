@@ -627,7 +627,7 @@ def _make_iterencode(markers, _default, _encoder, _indent, _floatstr,
             iteritems = dct.items()
         else:
             iteritems = dct.iteritems()
-        if _item_sort_key and not getattr(dct, '_preserve_order', False):
+        if _item_sort_key:
             items = []
             for k, v in dct.items():
                 if not isinstance(k, string_types):
